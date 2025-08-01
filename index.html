@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Peta RTH KTC</title>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  
+  <!-- CSS Leaflet -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+  <style>
+    #map {
+      height: 100vh;
+    }
+    .legend {
+      background: white;
+      padding: 10px;
+      line-height: 1.5em;
+    }
+  </style>
+</head>
+<body>
+  <div id="map"></div>
+
+  <!-- JS Leaflet -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <!-- Peta Leaflet -->
+  <script>
+    // Inisialisasi peta
+    var map = L.map('map').setView([-8.5, 117.4], 13); // Sesuaikan koordinat dan zoom
+
+    // Basemap OSM
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '© OpenStreetMap'
+    }).addTo(map);
+
+    // Menampilkan GeoJSON
+    fetch('rth_ktc.geojson')  // nama file geojson
+      .then(response => response.json())
+      .then(data => {
+        var rthLayer = L.geoJSON(data, {
+          style: {
+            color: "green",
+            weight: 2,
+            fillOpacity: 0.5
+          },
+          onEachFeature: function (feature, layer) {
+            if (feature.properties) {
+              let popupText = "";
+              for (const key in feature.properties) {
+                popupText += `<strong>${key}</strong>: ${feature.properties[key]}<br>`;
+              }
+              layer.bindPopup(popupText);
+            }
+          }
+        }).addTo(map);
+      });
+
+    // Legend
+    var legend = L.control({position: 'bottomright'});
+    legend.onAdd = function () {
+      var div = L.DomUtil.create('div', 'legend');
+      div.innerHTML += "<b>Legenda</b><br>";
+      div.innerHTML += '<i style="background: green; width: 12px; height: 12px; display: inline-block;"></i> RTH<br>';
+      return div;
+    };
+    legend.addTo(map);
+  </script>
+</body>
+</html>
